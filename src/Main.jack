@@ -2,24 +2,27 @@ class Main {
     function void main() {
         var int counter;
         var int buttons;
+        var int events;
         var int leds;
         var int i;
 
         let counter = 0;
 
         while (true) {
-            // Read Go Board pushbuttons mapped to 0x6000 (24576)
+            // Live button levels (0x6000 / 24576) for the LED display
             let buttons = Memory.peek(24576);
 
-            // Switch_1 steps up; Switch_2 steps down unless Switch_1 is also held
-            if ((buttons & 1) = 1) {
+            // Hardware-latched press events (0x6001 / 24577):
+            // bit 0 = Switch_1, bit 1 = Switch_2, bit 2 = Switch_3, bit 3 = Switch_4
+            let events = Memory.peek(24577);
+            if ((events & 1) = 1) {
                 let counter = counter + 1;
             }
-            if ((buttons & 2) = 2) {
-                if ((buttons & 1) = 0) {
-                    let counter = counter - 1;
-                }
+            if ((events & 2) = 2) {
+                let counter = counter - 1;
             }
+            // Acknowledge every captured press (Switch_3/4 are ignored)
+            do Memory.poke(24577, events);
 
             // Wrap the 8-bit counter shown on the two 7-segment displays
             if (counter > 255) {
@@ -37,7 +40,7 @@ class Main {
                 let i = i + 1;
             }
 
-            // 7-segment shows the counter; LEDs show the pressed buttons
+            // 7-segment shows the counter; LEDs show the held buttons
             do Memory.poke(16384, counter + leds);
         }
         return;

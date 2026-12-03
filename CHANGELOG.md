@@ -10,13 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `src/Main.jack` now uses `Switch_1` to step the displayed counter up and `Switch_2` to step it down (wrapping at 256), shows the four pushbuttons on the LEDs, and no longer free-runs.
-- Button checks now test individual bits, so presses still register when several switches are held; `Switch_1` takes priority when both are down.
-- Removed the main-loop delay and changed `Hack_Top.v` to a 12-bit clock divider (~6.1 kHz CPU tick) so buttons are polled several times per second instead of once every ~53 seconds.
+- Button handling is now edge-triggered from hardware-latched press events instead of polling live levels, so a quick tap is counted exactly once and holding a switch no longer auto-repeats.
+- Changed `Hack_Top.v` to an 8-bit clock divider (~97.7 kHz CPU tick) so captured presses are serviced in under 50 ms.
 
 ### Added
 
+- `Debounce_Switch.v` (~10 ms debounce per button) and a sticky press-event register at `0x6001` (`24577`) in `Hack_Memory.v`; write `1`s to a bit to clear it, and `Switch_3`/`Switch_4` events are latched but ignored by the demo.
 - Bundled VM translator (`VMTranslator.sh` wrapping `tools/VMTranslator.py`) implementing the full VM instruction set, since the stock Nand2Tetris tool suite does not include one.
-- End-to-end build verified: `make` produces `program.hack` (660 / 2,048 instructions) and `hack.bin`, fitting in 12 / 16 EBR blocks.
+- End-to-end build verified: `make` produces `program.hack` (1,115 / 2,048 instructions) and `hack.bin`, fitting in 12 / 16 EBR blocks.
 - `make upload` target that waits for `hack.bin` to change and then flashes it with `iceprog`.
 
 ## [0.1.0] - 2026-12-03

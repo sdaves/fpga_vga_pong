@@ -17,15 +17,19 @@ Standard Nand2Tetris I/O addresses are remapped to the Go Board's onboard periph
 - **`0x4000` (`16384`, replaces `SCREEN`):** Write-only display register:
   - Bits `[7:0]`: Displayed as 2 hex digits on the two 7-segment displays (`Segment1` = upper nibble, `Segment2` = lower nibble).
   - Bits `[11:8]`: Displayed on `LED_1` through `LED_4`.
-- **`0x6000` (`24576`, replaces `KBD`):** Read-only button register:
+- **`0x6000` (`24576`, replaces `KBD`):** Read-only live button register:
   - Bits `[3:0]`: Logic level of `Switch_1` through `Switch_4` (reads `0` when released and `1` when pressed on the Go Board). Bits `[15:4]` read as `0`.
+- **`0x6001` (`24577`, replaces `KBD` events):** Hardware-latched press register:
+  - Bits `[3:0]`: Sticky `1` for each switch that has been pressed since the last acknowledgement (bit 0 = `Switch_1`). A quick tap is captured even if the CPU is busy elsewhere.
+  - Write `1`s to clear the bits you handled (write-1-to-clear). `Switch_3`/`Switch_4` events are latched too, but the demo ignores them.
+  - Buttons are debounced for ~10 ms by `Debounce_Switch.v`; a held switch produces exactly one event, so holding it does not auto-repeat.
 
 ## Software & OS Guidelines (`src/` and `os/`)
 - **Lightweight OS (`os/`):** Do not copy the full Nand2Tetris OS library into `os/`, as it exceeds the 2,048-instruction ROM limit.
   - `os/Sys.vm`: Minimal `Sys.init` that calls `Main.main` and loops on exit.
   - `os/Memory.vm`: Minimal `Memory.peek` and `Memory.poke` (~25 instructions).
   - If Jack code uses `*` or `/`, copy only `/opt/nand2tetris/tools/OS/Math.vm` into `os/`.
-- **Clock Speed (`Hack_Top.v`):** `r_Div` divides the 25 MHz clock (`12-bit` counter, ~6.1 kHz CPU tick) so the 7-segment counter is readable while the buttons are polled several times per second. Increase the divider width to slow execution down for debugging, or reduce it (e.g., 1-bit toggle for 12.5 MHz) for full-speed execution, ensuring at least 1 clock cycle between Block RAM address setup and CPU latch (`i_Enable`).
+- **Clock Speed (`Hack_Top.v`):** `r_Div` divides the 25 MHz clock (`8-bit` counter, ~97.7 kHz CPU tick) so latched button events are serviced in under 50 ms. Increase the divider width to slow execution down for debugging, or reduce it (e.g., 1-bit toggle for 12.5 MHz) for full-speed execution, ensuring at least 1 clock cycle between Block RAM address setup and CPU latch (`i_Enable`).
 
 ## Build & Flash Workflow (macOS Docker Host)
 1. **Build inside Devcontainer:** Run `make` in the container terminal to execute `JackCompiler.sh` -> `VMTranslator.sh` -> `Assembler.sh` -> `yosys` -> `nextpnr-ice40` -> `icepack`, producing `hack.bin`.

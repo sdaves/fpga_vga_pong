@@ -7,11 +7,11 @@ module Hack_Top (
     output wire o_Segment2_A, o_Segment2_B, o_Segment2_C, o_Segment2_D,
     output wire o_Segment2_E, o_Segment2_F, o_Segment2_G
 );
-    // Clock enable keeps the CPU at ~6.1 kHz (25 MHz / 2^12) so the counter
-    // is readable and the buttons are polled several times per second.
-    reg [11:0] r_Div = 12'd0;
-    always @(posedge i_Clk) r_Div <= r_Div + 12'd1;
-    wire w_CPU_Enable = (r_Div == 12'd0);
+    // 8-bit divider gives a ~97.7 kHz CPU tick (25 MHz / 2^8). Combined with
+    // the hardware press-event latch this services a button in under 50 ms.
+    reg [7:0] r_Div = 8'd0;
+    always @(posedge i_Clk) r_Div <= r_Div + 8'd1;
+    wire w_CPU_Enable = (r_Div == 8'd0);
 
     wire [15:0] w_Instruction, w_InM, w_OutM;
     wire [14:0] w_AddressM, w_PC;

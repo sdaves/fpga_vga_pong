@@ -2,7 +2,7 @@
 JACK_DIR    = src
 OS_DIR      = os
 BUILD_DIR   = build
-VERILOG_SRC = Hack_Top.v Hack_CPU.v Hack_ALU.v Hack_ROM.v Hack_Memory.v Binary_To_7Seg.v
+VERILOG_SRC = Hack_Top.v Hack_CPU.v Hack_ALU.v Hack_ROM.v Hack_Memory.v Debounce_Switch.v Binary_To_7Seg.v
 
 all: hack.bin
 
