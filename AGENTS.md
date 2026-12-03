@@ -29,6 +29,7 @@ Standard Nand2Tetris I/O addresses are remapped to the Go Board's onboard periph
 
 ## Build & Flash Workflow (macOS Docker Host)
 1. **Build inside Devcontainer:** Run `make` in the container terminal to execute `JackCompiler.sh` -> `VMTranslator.sh` -> `Assembler.sh` -> `yosys` -> `nextpnr-ice40` -> `icepack`, producing `hack.bin`.
+   - The stock Nand2Tetris tool suite ships no VM translator, so this repo provides one: `VMTranslator.sh` wraps `tools/VMTranslator.py` and implements the full VM instruction set (bootstrap, arithmetic, memory segments, branching, functions, and `call`/`return`). The build calls the bundled script, not one from `PATH`.
 2. **Flash on macOS Host:** Docker Desktop on macOS does not support USB passthrough. Run `iceprog hack.bin` from a native macOS terminal in the mounted workspace folder.
 3. **macOS FTDI Driver Note:** If `iceprog` cannot claim the USB device, run `sudo kextunload -b com.apple.driver.AppleUSBFTDI` on the macOS host first.
 

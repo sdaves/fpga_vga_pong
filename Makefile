@@ -15,7 +15,7 @@ $(BUILD_DIR)/Main.vm: $(wildcard $(JACK_DIR)/*.jack) $(wildcard $(OS_DIR)/*.vm)
 
 # 2. VM -> Assembly (Translates all .vm files in build/ with bootstrap code)
 $(BUILD_DIR)/$(BUILD_DIR).asm: $(BUILD_DIR)/Main.vm
-	VMTranslator.sh $(BUILD_DIR)
+	./VMTranslator.sh $(BUILD_DIR)
 
 # 3. Assembly -> Hack Binary (Assembles into program.hack)
 program.hack: $(BUILD_DIR)/$(BUILD_DIR).asm
