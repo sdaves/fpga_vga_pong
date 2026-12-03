@@ -2,7 +2,9 @@ class Main {
     function void main() {
         var int counter;
         var int buttons;
+        var int leds;
         var int delay;
+        var int i;
 
         let counter = 0;
 
@@ -10,11 +12,22 @@ class Main {
             // Read Go Board pushbuttons mapped to 0x6000 (24576)
             let buttons = Memory.peek(24576);
 
-            // Increment counter by 1 + button bitmask
-            let counter = counter + 1 + buttons;
+            // Count up by one each iteration, wrapping at 256 (two hex digits)
+            let counter = counter + 1;
+            if (counter > 255) {
+                let counter = 0;
+            }
 
-            // Write lower byte to 7-segment display and upper bits to LEDs at 0x4000 (16384)
-            do Memory.poke(16384, counter);
+            // Shift the button bitmask into display bits [11:8] without Math.multiply
+            let leds = buttons;
+            let i = 0;
+            while (i < 8) {
+                let leds = leds + leds;
+                let i = i + 1;
+            }
+
+            // 7-segment shows the counter; LEDs show the pressed buttons
+            do Memory.poke(16384, counter + leds);
 
             // Simple delay loop
             let delay = 0;

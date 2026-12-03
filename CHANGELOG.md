@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `src/Main.jack` now increments the counter by exactly one per loop (wrapping at 256) and shows the four pushbuttons on the LEDs, instead of adding the button bitmask to the counter.
+
 ### Added
 
 - Bundled VM translator (`VMTranslator.sh` wrapping `tools/VMTranslator.py`) implementing the full VM instruction set, since the stock Nand2Tetris tool suite does not include one.
