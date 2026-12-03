@@ -16,6 +16,13 @@ module Pong_Display (
     localparam PADDLE_H = 80;
     localparam LEFT_X   = 40;
     localparam RIGHT_X  = 592;
+    localparam BORDER   = 4;
+    localparam H_ACTIVE = 640;
+    localparam V_ACTIVE = 480;
+    // Index of the border's highest pixel block, e.g. BORDER=4 -> X_LAST=159.
+    localparam EDGE_SHIFT = $clog2(BORDER);
+    localparam [7:0] X_LAST = (H_ACTIVE >> EDGE_SHIFT) - 1;
+    localparam [7:0] Y_LAST = (V_ACTIVE >> EDGE_SHIFT) - 1;
 
     // Positions are latched on vsync so a mid-frame CPU write cannot tear
     // a paddle or the ball across the screen.
@@ -55,7 +62,15 @@ module Pong_Display (
     wire w_Left_Paddle  = w_Left_Col  && w_Left_Row;
     wire w_Right_Paddle = w_Right_Col && w_Right_Row;
     wire w_Ball         = w_Ball_Col  && w_Ball_Row;
-    wire w_Pixel        = w_Left_Paddle || w_Right_Paddle || w_Ball;
+
+    // A static frame around the active area gives capture/scaling devices a
+    // constant bounding box, so they do not keep re-guessing the game size as
+    // the sprites move. It is drawn on every active pixel of the outer edge.
+    // Comparing the border-block index keeps this to a few LUTs per axis.
+    wire w_Border = (i_X[9:EDGE_SHIFT] == 0) || (i_X[9:EDGE_SHIFT] == X_LAST) ||
+                    (i_Y[9:EDGE_SHIFT] == 0) || (i_Y[9:EDGE_SHIFT] == Y_LAST);
+
+    wire w_Pixel = w_Border || w_Left_Paddle || w_Right_Paddle || w_Ball;
 
     always @(*) begin
         if (i_Active && w_Pixel) begin

@@ -9,7 +9,7 @@ When modifying Verilog modules, Jack code, or OS files, strictly adhere to the i
 - **Data RAM (`Hack_Memory.v`):** 1,024 × 16-bit words (`10-bit` address `0x0000`–`0x03FF`, uses 4 EBR blocks).
   - Stack Pointer (`SP`) initializes at `256` (`0x0100`). Keep call depth and local variables within `256`–`1023`.
   - **Do not use `Memory.alloc()` or heap objects** unless a custom heap allocator starting below `1024` is added; the standard Nand2Tetris heap starts at `2048` (`0x0800`), which is out of bounds.
-- **No Framebuffer:** The standard 8K screen memory (`0x4000`–`0x5FFF`) does not fit in Block RAM. VGA graphics are generated with a sprite renderer (`Pong_Display.v`) that compares the live pixel counters against a handful of position registers; no pixel buffer is stored.
+- **No Framebuffer:** The standard 8K screen memory (`0x4000`–`0x5FFF`) does not fit in Block RAM. VGA graphics are generated with a sprite renderer (`Pong_Display.v`) that compares the live pixel counters against a handful of position registers; no pixel buffer is stored. A permanent 4-pixel white border frames the active area so capture/scaling devices see a constant bounding box instead of guessing the game size from moving sprites.
 
 ## Memory-Mapped I/O (`Hack_Memory.v`)
 Standard Nand2Tetris I/O addresses are remapped to the Go Board's onboard peripherals:
@@ -33,13 +33,13 @@ Standard Nand2Tetris I/O addresses are remapped to the Go Board's onboard periph
 ## VGA Output
 The Go Board VGA port is driven directly from `Hack_Top.v` with a **640 × 480 @ ~59.5 Hz** mode from the 25 MHz board clock, using 3 bits per RGB channel:
 - `VGA_Sync.v` generates the horizontal/vertical sync, active-pixel window, pixel coordinates, and a one-cycle frame tick.
-- `Pong_Display.v` draws the left paddle, right paddle, and ball as white sprites on a black field. Positions are latched on the frame tick so CPU writes cannot tear a sprite mid-frame.
+- `Pong_Display.v` draws the left paddle, right paddle, and ball as white sprites on a black field. Positions are latched on the frame tick so CPU writes cannot tear a sprite mid-frame. A static 4-pixel white border is always drawn at the edges of the 640 × 480 active area.
 - `Pong_Engine.v` runs the ball physics, wall/paddle collisions, scoring, and first-to-9 game-over logic in hardware; Jack only reads input, writes paddle positions, and mirrors the score to the 7-segment display.
 - Pin assignments (added to `Go_Board_Constraints.pcf`): `HSync` 26, `VSync` 27, `R0` 36, `R1` 37, `R2` 40, `G0` 29, `G1` 30, `G2` 33, `B0` 28, `B1` 41, `B2` 42.
 
 ## Software & OS Guidelines (`src/` and `os/`)
 - **Source layout (`src/`):** `src/PongMain.jack` is the active Pong game (class `Main`); `src/Main.jack` is a relative symlink to it. `src/ScoreboardMain.jack` preserves the earlier counter/button demo (also class `Main`); point the symlink at it to build that demo instead. The build copies only `Main.jack` into `build/`, so the Jack class name continues to match the compiled filename and `Sys.init` can call `Main.main`.
-- **Pong controls:** `Switch_1`/`Switch_2` move the left paddle up/down; `Switch_3`/`Switch_4` move the right paddle. The score shows P1 in the left 7-segment digit and P2 in the right digit; the first player to 9 wins, the display freezes at `90` or `09`, and after releasing all buttons a fresh press starts a new match.
+- **Pong controls:** `Switch_1`/`Switch_2` move the left paddle up/down; `Switch_3`/`Switch_4` move the right paddle. The score shows P1 in the left 7-segment digit and P2 in the right digit; the first player to 9 wins, the display freezes at `90` or `09`, and after releasing all buttons a fresh press starts a new match. Each paddle contact speeds the ball up by roughly 10% (compounding to a cap of 8/6 px per frame); a goal resets the ramp to the base serve speed.
 - **Lightweight OS (`os/`):** Do not copy the full Nand2Tetris OS library into `os/`, as it exceeds the 3,072-instruction ROM limit.
   - `os/Sys.vm`: Minimal `Sys.init` that calls `Main.main` and loops on exit.
   - `os/Memory.vm`: Minimal `Memory.peek` and `Memory.poke` (~25 instructions).

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-07
+
 ### Added
 
 - **VGA Pong game** (`src/PongMain.jack`, class `Main`): `Switch_1`/`Switch_2` move the left paddle, `Switch_3`/`Switch_4` move the right paddle, and the two 7-segment digits show P1/P2 scores. The first player to 9 wins, the display freezes at `90` or `09`, and releasing all buttons then pressing any button starts a new match.
