@@ -9,7 +9,7 @@ all: hack.bin
 # 1. Jack -> VM (Compiles src/*.jack and copies lightweight os/*.vm into build/)
 $(BUILD_DIR)/Main.vm: $(wildcard $(JACK_DIR)/*.jack) $(wildcard $(OS_DIR)/*.vm)
 	mkdir -p $(BUILD_DIR)
-	cp $(JACK_DIR)/*.jack $(BUILD_DIR)/
+	cp $(JACK_DIR)/Main.jack $(BUILD_DIR)/
 	cp $(OS_DIR)/*.vm $(BUILD_DIR)/
 	JackCompiler.sh $(BUILD_DIR)
 

@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `src/Main.jack` now uses `Switch_1` to step the displayed counter up and `Switch_2` to step it down (wrapping at 256), shows the four pushbuttons on the LEDs, and no longer free-runs.
+- Renamed the demo source to `src/ScoreboardMain.jack` and made `src/Main.jack` a symlink to it; the build compiles the `Main.jack` symlink so the class stays `Main` and `Sys.init` is unchanged.
 - Button handling is now edge-triggered from hardware-latched press events instead of polling live levels, so a quick tap is counted exactly once and holding a switch no longer auto-repeats.
 - Changed `Hack_Top.v` to an 8-bit clock divider (~97.7 kHz CPU tick) so captured presses are serviced in under 50 ms.
 

@@ -25,6 +25,7 @@ Standard Nand2Tetris I/O addresses are remapped to the Go Board's onboard periph
   - Buttons are debounced for ~10 ms by `Debounce_Switch.v`; a held switch produces exactly one event, so holding it does not auto-repeat.
 
 ## Software & OS Guidelines (`src/` and `os/`)
+- **Source layout (`src/`):** `src/ScoreboardMain.jack` holds the demo source (class `Main`); `src/Main.jack` is a relative symlink to it. The build copies only `Main.jack` into `build/`, so the Jack class name continues to match the compiled filename and `Sys.init` can call `Main.main`.
 - **Lightweight OS (`os/`):** Do not copy the full Nand2Tetris OS library into `os/`, as it exceeds the 2,048-instruction ROM limit.
   - `os/Sys.vm`: Minimal `Sys.init` that calls `Main.main` and loops on exit.
   - `os/Memory.vm`: Minimal `Memory.peek` and `Memory.poke` (~25 instructions).
