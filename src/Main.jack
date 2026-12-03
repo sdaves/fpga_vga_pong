@@ -12,10 +12,20 @@ class Main {
             // Read Go Board pushbuttons mapped to 0x6000 (24576)
             let buttons = Memory.peek(24576);
 
-            // Count up by one each iteration, wrapping at 256 (two hex digits)
-            let counter = counter + 1;
+            // Switch_1 steps up, Switch_2 steps down
+            if (buttons = 1) {
+                let counter = counter + 1;
+            }
+            if (buttons = 2) {
+                let counter = counter - 1;
+            }
+
+            // Wrap the 8-bit counter shown on the two 7-segment displays
             if (counter > 255) {
                 let counter = 0;
+            }
+            if (counter < 0) {
+                let counter = 255;
             }
 
             // Shift the button bitmask into display bits [11:8] without Math.multiply

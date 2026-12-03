@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- `src/Main.jack` now increments the counter by exactly one per loop (wrapping at 256) and shows the four pushbuttons on the LEDs, instead of adding the button bitmask to the counter.
+- `src/Main.jack` now uses `Switch_1` to step the displayed counter up and `Switch_2` to step it down (wrapping at 256), shows the four pushbuttons on the LEDs, and no longer free-runs.
 
 ### Added
 
