@@ -26,5 +26,8 @@ module Hack_Memory (
         end
     end
 
-    assign o_Data = w_Sel_Kbd ? {12'b0, i_Switches} : r_RAM_Out;
+    // Go Board pushbuttons are active-low; expose them as 1 = pressed.
+    wire [3:0] w_Switches = ~i_Switches;
+
+    assign o_Data = w_Sel_Kbd ? {12'b0, w_Switches} : r_RAM_Out;
 endmodule

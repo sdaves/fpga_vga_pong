@@ -7,10 +7,11 @@ module Hack_Top (
     output wire o_Segment2_A, o_Segment2_B, o_Segment2_C, o_Segment2_D,
     output wire o_Segment2_E, o_Segment2_F, o_Segment2_G
 );
-    // Slow clock enable so human eyes can watch the CPU execute (~95 Hz)
-    reg [17:0] r_Div = 18'd0;
-    always @(posedge i_Clk) r_Div <= r_Div + 18'd1;
-    wire w_CPU_Enable = (r_Div == 18'd0);
+    // Clock enable keeps the CPU at ~6.1 kHz (25 MHz / 2^12) so the counter
+    // is readable and the buttons are polled several times per second.
+    reg [11:0] r_Div = 12'd0;
+    always @(posedge i_Clk) r_Div <= r_Div + 12'd1;
+    wire w_CPU_Enable = (r_Div == 12'd0);
 
     wire [15:0] w_Instruction, w_InM, w_OutM;
     wire [14:0] w_AddressM, w_PC;

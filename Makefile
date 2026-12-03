@@ -30,7 +30,7 @@ hack.json: $(VERILOG_SRC) program.hack
 	yosys -p "synth_ice40 -top Hack_Top -json hack.json" $(VERILOG_SRC)
 
 hack.asc: hack.json Go_Board_Constraints.pcf
-	nextpnr-ice40 --hx1k --package vq100 --json hack.json --pcf Go_Board_Constraints.pcf --asc hack.asc
+	nextpnr-ice40 --hx1k --package vq100 --freq 25 --json hack.json --pcf Go_Board_Constraints.pcf --asc hack.asc
 
 hack.bin: hack.asc
 	icepack hack.asc hack.bin

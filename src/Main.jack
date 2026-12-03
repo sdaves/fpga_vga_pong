@@ -3,7 +3,6 @@ class Main {
         var int counter;
         var int buttons;
         var int leds;
-        var int delay;
         var int i;
 
         let counter = 0;
@@ -12,12 +11,14 @@ class Main {
             // Read Go Board pushbuttons mapped to 0x6000 (24576)
             let buttons = Memory.peek(24576);
 
-            // Switch_1 steps up, Switch_2 steps down
-            if (buttons = 1) {
+            // Switch_1 steps up; Switch_2 steps down unless Switch_1 is also held
+            if ((buttons & 1) = 1) {
                 let counter = counter + 1;
             }
-            if (buttons = 2) {
-                let counter = counter - 1;
+            if ((buttons & 2) = 2) {
+                if ((buttons & 1) = 0) {
+                    let counter = counter - 1;
+                }
             }
 
             // Wrap the 8-bit counter shown on the two 7-segment displays
@@ -38,12 +39,6 @@ class Main {
 
             // 7-segment shows the counter; LEDs show the pressed buttons
             do Memory.poke(16384, counter + leds);
-
-            // Simple delay loop
-            let delay = 0;
-            while (delay < 50) {
-                let delay = delay + 1;
-            }
         }
         return;
     }
