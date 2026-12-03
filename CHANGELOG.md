@@ -13,10 +13,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Button checks now test individual bits, so presses still register when several switches are held; `Switch_1` takes priority when both are down.
 - Removed the main-loop delay and changed `Hack_Top.v` to a 12-bit clock divider (~6.1 kHz CPU tick) so buttons are polled several times per second instead of once every ~53 seconds.
 
-### Fixed
-
-- Inverted the Go Board switch inputs in `Hack_Memory.v`; the onboard buttons are active-low, so the memory-mapped button register previously reported pressed buttons as `0`.
-
 ### Added
 
 - Bundled VM translator (`VMTranslator.sh` wrapping `tools/VMTranslator.py`) implementing the full VM instruction set, since the stock Nand2Tetris tool suite does not include one.

@@ -17,7 +17,8 @@ Standard Nand2Tetris I/O addresses are remapped to the Go Board's onboard periph
 - **`0x4000` (`16384`, replaces `SCREEN`):** Write-only display register:
   - Bits `[7:0]`: Displayed as 2 hex digits on the two 7-segment displays (`Segment1` = upper nibble, `Segment2` = lower nibble).
   - Bits `[11:8]`: Displayed on `LED_1` through `LED_4`.
-- **`0x6000` (`24576`, replaces `KBD`):** Read-only button register. The Go Board switches are active-low, so `Hack_Memory.v` inverts them: bits `[3:0]` read `1` when `Switch_1` through `Switch_4` are pressed and `0` when released. Bits `[15:4]` read as `0`.
+- **`0x6000` (`24576`, replaces `KBD`):** Read-only button register:
+  - Bits `[3:0]`: Logic level of `Switch_1` through `Switch_4` (reads `0` when released and `1` when pressed on the Go Board). Bits `[15:4]` read as `0`.
 
 ## Software & OS Guidelines (`src/` and `os/`)
 - **Lightweight OS (`os/`):** Do not copy the full Nand2Tetris OS library into `os/`, as it exceeds the 2,048-instruction ROM limit.
