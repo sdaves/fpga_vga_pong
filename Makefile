@@ -35,5 +35,11 @@ hack.asc: hack.json Go_Board_Constraints.pcf
 hack.bin: hack.asc
 	icepack hack.asc hack.bin
 
+# 5. Flash the bitstream (waits for hack.bin to change, then programs the board)
+upload:
+	watch -g -n 1 stat -c %Y hack.bin && iceprog hack.bin
+
 clean:
 	rm -rf $(BUILD_DIR) program.hack hack.json hack.asc hack.bin
+
+.PHONY: all upload clean

@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Bundled VM translator (`VMTranslator.sh` wrapping `tools/VMTranslator.py`) implementing the full VM instruction set, since the stock Nand2Tetris tool suite does not include one.
 - End-to-end build verified: `make` produces `program.hack` (660 / 2,048 instructions) and `hack.bin`, fitting in 12 / 16 EBR blocks.
+- `make upload` target that waits for `hack.bin` to change and then flashes it with `iceprog`.
 
 ## [0.1.0] - 2026-12-03
 
