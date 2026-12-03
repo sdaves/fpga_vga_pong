@@ -1,0 +1,89 @@
+class Main {
+    // Pong controller: paddles, score display, and match restart.
+    // Ball movement, collisions, and scoring run in the Pong_Engine hardware.
+    static int leftY;
+    static int rightY;
+    static int buttons;
+    static int lastFrame;
+    static int frame;
+    static int score;
+    static int gameOver;
+
+    function void main() {
+        // 16384 (0x4000) = 7-segment score
+        // 16385 (0x4001) = left paddle Y
+        // 16386 (0x4002) = right paddle Y
+        // 16389 (0x4005) = reset Pong engine
+        // 24576 (0x6000) = live buttons
+        // 24577 (0x6001) = latched button events
+        // 24578 (0x6002) = VGA frame counter
+        // 24579 (0x6003) = packed score (P1 high nibble, P2 low nibble)
+        // 24580 (0x6004) = game over flag
+
+        let leftY = 200;
+        let rightY = 200;
+        do Memory.poke(16385, leftY);
+        do Memory.poke(16386, rightY);
+        do Memory.poke(16384, 0);
+        do Memory.poke(24577, 15);
+        let lastFrame = Memory.peek(24578);
+
+        while (true) {
+            let frame = Memory.peek(24578);
+            if (~(frame = lastFrame)) {
+                let lastFrame = frame;
+
+                // Switch_1 / Switch_2 move the left paddle
+                let buttons = Memory.peek(24576);
+                if ((buttons & 1) = 1) {
+                    if (leftY > 0) {
+                        let leftY = leftY - 8;
+                    }
+                }
+                if ((buttons & 2) = 2) {
+                    if (leftY < 400) {
+                        let leftY = leftY + 8;
+                    }
+                }
+
+                // Switch_3 / Switch_4 move the right paddle
+                if ((buttons & 4) = 4) {
+                    if (rightY > 0) {
+                        let rightY = rightY - 8;
+                    }
+                }
+                if ((buttons & 8) = 8) {
+                    if (rightY < 400) {
+                        let rightY = rightY + 8;
+                    }
+                }
+
+                do Memory.poke(16385, leftY);
+                do Memory.poke(16386, rightY);
+
+                // The hardware score is already packed as P1P2
+                let score = Memory.peek(24579);
+                do Memory.poke(16384, score);
+
+                let gameOver = Memory.peek(24580);
+                if ((gameOver & 1) = 1) {
+                    // Wait for release, clear old events, then wait for a press
+                    do Memory.poke(24577, 15);
+                    while (~((Memory.peek(24576) & 15) = 0)) { }
+                    do Memory.poke(24577, 15);
+                    while ((Memory.peek(24577) & 15) = 0) { }
+                    do Memory.poke(24577, 15);
+
+                    // Start a new match
+                    do Memory.poke(16389, 1);
+                    let leftY = 200;
+                    let rightY = 200;
+                    do Memory.poke(16385, leftY);
+                    do Memory.poke(16386, rightY);
+                    do Memory.poke(16384, 0);
+                }
+            }
+        }
+        return;
+    }
+}

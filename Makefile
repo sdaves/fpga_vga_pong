@@ -2,7 +2,7 @@
 JACK_DIR    = src
 OS_DIR      = os
 BUILD_DIR   = build
-VERILOG_SRC = Hack_Top.v Hack_CPU.v Hack_ALU.v Hack_ROM.v Hack_Memory.v Debounce_Switch.v Binary_To_7Seg.v
+VERILOG_SRC = Hack_Top.v Hack_CPU.v Hack_ALU.v Hack_ROM.v Hack_Memory.v Debounce_Switch.v Debounce_Buttons.v VGA_Sync.v Pong_Display.v Pong_Engine.v Binary_To_7Seg.v
 
 all: hack.bin
 
@@ -22,8 +22,12 @@ program.hack: $(BUILD_DIR)/$(BUILD_DIR).asm
 	Assembler.sh $(BUILD_DIR)/$(BUILD_DIR).asm
 	cp $(BUILD_DIR)/$(BUILD_DIR).hack program.hack
 	@echo "=========================================="
-	@echo "ROM Usage: $$(wc -l < program.hack) / 2048 instructions"
+	@echo "ROM Usage: $$(wc -l < program.hack) / 3072 instructions"
 	@echo "=========================================="
+	@if [ $$(wc -l < program.hack) -gt 3072 ]; then \
+		echo "ERROR: ROM overflow: $$(wc -l < program.hack) > 3072 instructions"; \
+		exit 1; \
+	fi
 
 # 4. FPGA Synthesis & Bitstream Generation
 hack.json: $(VERILOG_SRC) program.hack
