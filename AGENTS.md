@@ -1,0 +1,41 @@
+# AGENTS.md — Nand2Tetris on Nandland Go Board
+
+This repository implements a scaled-down **Nand2Tetris Hack Computer** targeting the **Nandland Go Board** (Lattice **iCE40 HX1K**, `vq100` package) alongside a full-stack build pipeline that compiles **Jack -> VM -> Hack Assembly -> `.hack` Binary -> FPGA Bitstream (`hack.bin`)**.
+
+## Hardware Constraints & Architecture Rules
+When modifying Verilog modules, Jack code, or OS files, strictly adhere to the iCE40 HX1K resource limits:
+- **Total Block RAM (EBR):** 64 Kbits (8 KB across 16 × 4-Kbit blocks).
+- **Program ROM (`Hack_ROM.v`):** 2,048 × 16-bit words (`11-bit` address `0x0000`–`0x07FF`, uses 8 EBR blocks). Compiled `.hack` binaries **must not exceed 2,048 lines**.
+- **Data RAM (`Hack_Memory.v`):** 1,024 × 16-bit words (`10-bit` address `0x0000`–`0x03FF`, uses 4 EBR blocks).
+  - Stack Pointer (`SP`) initializes at `256` (`0x0100`). Keep call depth and local variables within `256`–`1023`.
+  - **Do not use `Memory.alloc()` or heap objects** unless a custom heap allocator starting below `1024` is added; the standard Nand2Tetris heap starts at `2048` (`0x0800`), which is out of bounds.
+- **No Framebuffer:** The standard 8K screen memory (`0x4000`–`0x5FFF`) does not fit in Block RAM.
+
+## Memory-Mapped I/O (`Hack_Memory.v`)
+Standard Nand2Tetris I/O addresses are remapped to the Go Board's onboard peripherals:
+- **`0x0000`–`0x03FF` (`0`–`1023`):** Data RAM (1K × 16-bit).
+- **`0x4000` (`16384`, replaces `SCREEN`):** Write-only display register:
+  - Bits `[7:0]`: Displayed as 2 hex digits on the two 7-segment displays (`Segment1` = upper nibble, `Segment2` = lower nibble).
+  - Bits `[11:8]`: Displayed on `LED_1` through `LED_4`.
+- **`0x6000` (`24576`, replaces `KBD`):** Read-only button register:
+  - Bits `[3:0]`: Live state of `Switch_1` through `Switch_4` (`1` when pressed). Bits `[15:4]` read as `0`.
+
+## Software & OS Guidelines (`src/` and `os/`)
+- **Lightweight OS (`os/`):** Do not copy the full Nand2Tetris OS library into `os/`, as it exceeds the 2,048-instruction ROM limit.
+  - `os/Sys.vm`: Minimal `Sys.init` that calls `Main.main` and loops on exit.
+  - `os/Memory.vm`: Minimal `Memory.peek` and `Memory.poke` (~25 instructions).
+  - If Jack code uses `*` or `/`, copy only `/opt/nand2tetris/tools/OS/Math.vm` into `os/`.
+- **Clock Speed (`Hack_Top.v`):** `r_Div` divides the 25 MHz clock (`18-bit` counter, ~95 Hz tick) so human eyes can observe execution on the 7-segment displays. Reduce the divider width (e.g., 1-bit toggle for 12.5 MHz) for full-speed execution, ensuring at least 1 clock cycle between Block RAM address setup and CPU latch (`i_Enable`).
+
+## Build & Flash Workflow (macOS Docker Host)
+1. **Build inside Devcontainer:** Run `make` in the container terminal to execute `JackCompiler.sh` -> `VMTranslator.sh` -> `Assembler.sh` -> `yosys` -> `nextpnr-ice40` -> `icepack`, producing `hack.bin`.
+2. **Flash on macOS Host:** Docker Desktop on macOS does not support USB passthrough. Run `iceprog hack.bin` from a native macOS terminal in the mounted workspace folder.
+3. **macOS FTDI Driver Note:** If `iceprog` cannot claim the USB device, run `sudo kextunload -b com.apple.driver.AppleUSBFTDI` on the macOS host first.
+
+## Changelog & Version Control
+This repository is tracked with Git and follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) together with [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+- Record every user-visible change in `CHANGELOG.md` under `## [Unreleased]` in the same commit as the change.
+- Group entries under the standard categories, creating only those that apply: `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`.
+- Never edit the contents of an already released version section; correct mistakes with a new entry under `[Unreleased]`.
+- On release, rename `## [Unreleased]` to `## [x.y.z] - YYYY-MM-DD` (ISO 8601 date) and add a fresh, empty `## [Unreleased]` section above it.
+- Do not commit build artifacts (`build/`, `program.hack`, `hack.json`, `hack.asc`, `hack.bin`) or `.DS_Store`; they are covered by `.gitignore`.

@@ -1,0 +1,27 @@
+class Main {
+    function void main() {
+        var int counter;
+        var int buttons;
+        var int delay;
+
+        let counter = 0;
+
+        while (true) {
+            // Read Go Board pushbuttons mapped to 0x6000 (24576)
+            let buttons = Memory.peek(24576);
+
+            // Increment counter by 1 + button bitmask
+            let counter = counter + 1 + buttons;
+
+            // Write lower byte to 7-segment display and upper bits to LEDs at 0x4000 (16384)
+            do Memory.poke(16384, counter);
+
+            // Simple delay loop
+            let delay = 0;
+            while (delay < 50) {
+                let delay = delay + 1;
+            }
+        }
+        return;
+    }
+}

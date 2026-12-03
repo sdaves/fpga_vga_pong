@@ -1,0 +1,5 @@
+// Minimal Sys.vm for Go Board (bypasses full OS init)
+function Sys.init 0
+call Main.main 0
+label HALT
+goto HALT

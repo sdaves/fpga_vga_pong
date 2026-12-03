@@ -1,0 +1,13 @@
+{
+  "name": "Nand2Tetris + Go Board Full Stack",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "mshr-h.veriloghdl"
+      ]
+    }
+  }
+}

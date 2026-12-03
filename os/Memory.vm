@@ -1,0 +1,14 @@
+// Minimal Memory.vm for Go Board (supports peek & poke in ~25 instructions)
+function Memory.peek 0
+push argument 0
+pop pointer 1
+push that 0
+return
+
+function Memory.poke 0
+push argument 0
+pop pointer 1
+push argument 1
+pop that 0
+push constant 0
+return

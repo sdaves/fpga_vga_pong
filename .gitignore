@@ -1,0 +1,9 @@
+# Build outputs
+build/
+program.hack
+hack.json
+hack.asc
+hack.bin
+
+# macOS
+.DS_Store
