@@ -37,8 +37,8 @@ hack.bin: hack.asc
 
 # 5. Flash the bitstream (waits for hack.bin to change, then programs the board)
 upload:
-	L=$(stat -f %m hack.bin); while true; do N=$(stat -f %m hack.bin); [ "$L" != "$N" ] && L=$N && iceprog hack.bin; sleep 1; done
-
+	L=$$(stat -f %m hack.bin); while true; do N=$$(stat -f %m hack.bin); [ "$$L" != "$$N" ] && L=$$N && iceprog hack.bin; sleep 1; done
+	
 clean:
 	rm -rf $(BUILD_DIR) program.hack hack.json hack.asc hack.bin
 
